@@ -1,0 +1,92 @@
+app/page.js
+'use client'
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+function Login(){
+  const router=useRouter();
+  const[email,setEmail]=useState('');
+  const handleLogin=async()=>{
+    document.cookie = "token=8866";
+    router.push('/dashboard');
+  }
+  return(
+    <>
+      <div>
+        <h2>Login Page</h2>
+        <input type="email" placeholder="enter email" onChange={(e)=>setEmail(e.target.value)}/>
+        <input type="button" onClick={handleLogin} value='login'/>
+      </div>
+    </>
+  )
+}
+export default Login;
+
+app/layout.js
+function RootLayout({children}){
+  return(
+    <>
+      <html>
+        <body>
+          <h1>UserAuth</h1>
+          {children}
+        </body>
+      </html>
+    </>
+  )
+}
+export default RootLayout;
+
+app/dashboard/page.js
+
+const getUsers=async()=>{
+    const res=await fetch("https://jsonplaceholder.typicode.com/users",{cache:'no-store'});
+    return res.json();
+}
+
+async function Dashboard(){
+    const users=await getUsers();
+    return(
+        <>
+            <h1>Dashboard</h1>
+            {
+                users.map((user)=>(
+                    <p key={user.id}>{user.name}</p>
+                ))
+            }
+        </>
+    )
+}
+export default Dashboard;
+
+app/dashboard/layout.js
+
+function DashboardLayout({children}){
+    return(
+        <>
+            <div style={{ display: "flex" }}>
+                <aside style={{ width: "200px" }}>
+                    <h3>Sidebar</h3>
+                    <p>Profile</p>
+                    <p>Settings</p>
+                </aside>
+                <main>
+                    {children}
+                </main>
+            </div>
+        </>
+    )
+}
+export default DashboardLayout;
+
+public/middleware.js
+import { NextResponse } from "next/server";
+
+function middleware(request){
+    const token=request.cookies.get('token');
+    if(!token){
+        return NextResponse.redirect(new URL('/',request.url));
+    }
+}
+export default middleware;
